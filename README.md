@@ -58,9 +58,9 @@ See [CHANGELOG.md](CHANGELOG.md).
 Zero network requests. Zero analytics. Zero ads or crash-reporting SDKs. All preferences stay encrypted on-device.
 
 ## Building from Source
-- Flutter stable SDK + Android SDK
+- Flutter `3.50.1` (stable) + Android SDK
 - Run tests: `flutter test`
-- Build release APK: `flutter build apk --release`
+- Build release APK: `flutter build apk --release` (`dependenciesInfo` disabled for F-Droid/IzzyOnDroid verification)
 - Build and sign release APK: `python3 release.py` (see [RELEASING.md](RELEASING.md))
 
 ## License
