@@ -4,6 +4,14 @@
 
 One clean app for **Android (Shizuku)** and **Desktop (Linux, Windows, macOS via ADB)**.
 
+## Install
+- **[GitHub Releases](https://github.com/revdfdev/bloatgaurd/releases/latest)**: signed Android APK and desktop builds
+- **ShizuStore**: search for BloatGuard
+- **F-Droid / IzzyOnDroid**: metadata included in `release/`
+
+Signing certificate SHA-256, to verify the APK you install:
+`39:D5:33:D4:93:1A:0E:B4:34:4E:DE:B5:F9:08:82:B4:A0:9E:93:3F:E9:74:A3:60:D4:AC:AC:D8:FB:C5:09:86`
+
 ---
 
 ## Why BloatGuard?
