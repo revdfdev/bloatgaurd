@@ -1,0 +1,5 @@
+Initial release:
+- Shizuku UserService integration with support for custom-named Shizuku forks
+- 5,400+ UAD-ng package catalog with FOSS alternative recommendations
+- Safety flags, multi-action batching, and Recover tab
+- Theme Studio with custom theme editor and encrypted preference storage

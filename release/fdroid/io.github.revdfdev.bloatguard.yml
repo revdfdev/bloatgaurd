@@ -1,0 +1,25 @@
+Categories:
+  - System
+License: GPL-3.0-or-later
+SourceCode: https://github.com/revdfdev/bloatgaurd
+IssueTracker: https://github.com/revdfdev/bloatgaurd/issues
+Changelog: https://github.com/revdfdev/bloatgaurd/releases
+
+AutoName: BloatGuard
+
+RepoType: git
+Repo: https://github.com/revdfdev/bloatgaurd.git
+
+Builds:
+  - versionName: 1.0.0
+    versionCode: 1
+    commit: v1.0.0
+    srclibs:
+      - flutter@stable
+    prebuild: $$flutter$$/bin/flutter pub get
+    build: $$flutter$$/bin/flutter build apk --release
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.0.0
+CurrentVersionCode: 1

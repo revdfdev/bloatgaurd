@@ -1,0 +1,9 @@
+BloatGuard helps you disable or remove preinstalled Google, OEM, and unused user apps on Android without root using Shizuku (or ADB on Desktop).
+
+Features:
+* 5,400+ package database combining UAD-ng with curated FOSS/F-Droid alternatives
+* Clear safety flags: Recommended, Safe to Remove, Caution, and Not Safe to Remove
+* Reversible by default (pm disable-user) with a dedicated Recover tab
+* Optional unlisted system package view and last-used timestamps for user apps
+* Supports Shizuku and compatible forks (including custom package names)
+* Theme Studio with 26 built-in themes and a 5-colour custom theme editor
