@@ -1,0 +1,11 @@
+when:
+  - event: [push, tag]
+
+steps:
+  check:
+    image: ghcr.io/cirruslabs/flutter:stable
+    commands:
+      - flutter pub get
+      - flutter analyze
+      - ./scripts/check-imports.sh
+      - flutter test

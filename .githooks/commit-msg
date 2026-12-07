@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# This repo sets its own hooks path, so the global one (agent-config git-hooks) is skipped; call its
+# commit-msg here so messages still read as human-written. Does nothing where it is not installed.
+shared="$(git config --global core.hooksPath || true)/commit-msg"
+[ -x "$shared" ] && exec "$shared" "$@"
+exit 0

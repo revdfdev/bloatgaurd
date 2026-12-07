@@ -1,0 +1,238 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+
+import '../models/bloat_entry.dart';
+import '../providers/device_provider.dart';
+
+/// Loads the bloat catalog and executes package queries/actions on the device.
+class BloatRepository {
+  BloatRepository(this._provider);
+
+  final DeviceProvider _provider;
+  List<BloatCatalogEntry>? _cachedCatalog;
+
+  static final RegExp _safePackageRegex = RegExp(r'^[a-zA-Z0-9._-]+$');
+
+  Future<List<BloatCatalogEntry>> loadCatalog() async {
+    if (_cachedCatalog != null) return _cachedCatalog!;
+    final raw = await rootBundle.loadString('assets/bloat_catalog.json');
+    final decoded = jsonDecode(raw) as List<dynamic>;
+    _cachedCatalog = decoded
+        .map((e) => BloatCatalogEntry.fromJson(e as Map<String, dynamic>))
+        .toList(growable: false);
+    return _cachedCatalog!;
+  }
+
+  Future<DeviceInfo> fetchDeviceInfo() async {
+    final res = await _provider.runShell(
+      'getprop ro.product.manufacturer && getprop ro.product.model && getprop ro.build.version.release && getprop ro.build.display.id',
+    );
+    if (!res.isSuccess) {
+      throw DeviceException(
+        res.combinedOutput.isEmpty
+            ? 'Failed to read device properties.'
+            : res.combinedOutput,
+      );
+    }
+    final lines = res.stdout
+        .split('\n')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+    String at(int i) => i < lines.length ? lines[i] : 'Unknown';
+    return DeviceInfo(
+      manufacturer: at(0),
+      model: at(1),
+      androidVersion: at(2),
+      buildId: at(3),
+      backendLabel: _provider.isDesktop ? 'ADB' : 'Shizuku',
+    );
+  }
+
+  /// Queries all packages on the device and merges them with the catalog.
+  Future<List<DevicePackage>> scanDevicePackages({
+    bool includeUnlistedSystem = false,
+  }) async {
+    final catalog = await loadCatalog();
+
+    final enabledSet = await _queryPackageSet('pm list packages -e');
+    final disabledSet = await _queryPackageSet('pm list packages -d');
+    final userSet = await _queryPackageSet('pm list packages -3');
+    final systemSet =
+        includeUnlistedSystem ? await _queryPackageSet('pm list packages -s') : const <String>{};
+    final allInstalledIncludingUninstalled =
+        await _queryPackageSet('pm list packages -u');
+    final lastUsedMap = await _queryUsageTimestamps();
+
+    final unlistedPkgs = <String>[
+      for (final pkg in userSet) pkg,
+      if (includeUnlistedSystem)
+        for (final pkg in systemSet) pkg,
+    ];
+    final labelsMap = await _provider.fetchAppLabels(unlistedPkgs);
+
+    final seen = <String>{};
+    final items = <DevicePackage>[];
+
+    for (final entry in catalog) {
+      final pkg = entry.packageName;
+      final status = _resolveStatus(
+        pkg,
+        enabledSet: enabledSet,
+        disabledSet: disabledSet,
+        allWithUninstalled: allInstalledIncludingUninstalled,
+      );
+      if (status == PackageStatus.notInstalled) continue;
+      seen.add(pkg);
+      items.add(
+        DevicePackage(
+          packageName: pkg,
+          name: labelsMap[pkg] ?? entry.name,
+          vendor: entry.vendor,
+          category: entry.category,
+          safety: entry.safety,
+          description: entry.description,
+          alternative: entry.alternative,
+          status: status,
+          isUserApp: userSet.contains(pkg),
+          lastUsedLabel: lastUsedMap[pkg],
+        ),
+      );
+    }
+
+    for (final pkg in userSet) {
+      if (seen.contains(pkg)) continue;
+      seen.add(pkg);
+      final status = disabledSet.contains(pkg)
+          ? PackageStatus.disabled
+          : PackageStatus.enabled;
+      items.add(
+        DevicePackage(
+          packageName: pkg,
+          name: labelsMap[pkg] ?? _prettyNameFromPackage(pkg),
+          vendor: 'User Installed',
+          category: 'User Apps',
+          safety: SafetyLevel.safe,
+          description:
+              'User-installed application. Review last-used info before removing.',
+          status: status,
+          isUserApp: true,
+          lastUsedLabel: lastUsedMap[pkg] ?? 'No recent usage recorded',
+        ),
+      );
+    }
+
+    if (includeUnlistedSystem) {
+      for (final pkg in systemSet) {
+        if (seen.contains(pkg)) continue;
+        final status = _resolveStatus(
+          pkg,
+          enabledSet: enabledSet,
+          disabledSet: disabledSet,
+          allWithUninstalled: allInstalledIncludingUninstalled,
+        );
+        if (status == PackageStatus.notInstalled) continue;
+        items.add(
+          DevicePackage(
+            packageName: pkg,
+            name: labelsMap[pkg] ?? _prettyNameFromPackage(pkg),
+            vendor: 'System (Unlisted)',
+            category: 'System / OEM',
+            safety: SafetyLevel.caution,
+            description:
+                'System package not in the curated catalog. Verify before disabling or removing.',
+            status: status,
+            isUserApp: false,
+            lastUsedLabel: lastUsedMap[pkg],
+          ),
+        );
+      }
+    }
+
+    return items;
+  }
+
+  Future<Map<String, Uint8List>> fetchAppIcons(List<String> packages) =>
+      _provider.fetchAppIcons(packages);
+
+  Future<ShellResult> performAction(
+    DevicePackage pkg,
+    DebloatAction action,
+  ) async {
+    if (!_safePackageRegex.hasMatch(pkg.packageName)) {
+      throw DeviceException('Invalid package name: ${pkg.packageName}');
+    }
+    final name = pkg.packageName;
+    final cmd = switch (action) {
+      DebloatAction.disable => 'pm disable-user --user 0 $name',
+      DebloatAction.uninstallUser0 => 'pm uninstall -k --user 0 $name',
+      DebloatAction.uninstallUserApp => 'pm uninstall $name',
+      DebloatAction.restore => pkg.status == PackageStatus.uninstalledSystem
+          ? 'cmd package install-existing $name && pm enable $name'
+          : 'pm enable $name',
+    };
+    final result = await _provider.runShell(cmd);
+    if (!result.isSuccess) {
+      throw DeviceException(
+        result.combinedOutput.isEmpty
+            ? 'Command failed (exit ${result.exitCode}).'
+            : result.combinedOutput,
+      );
+    }
+    return result;
+  }
+
+  Future<Set<String>> _queryPackageSet(String cmd) async {
+    final res = await _provider.runShell(cmd);
+    if (!res.isSuccess) return const {};
+    return res.stdout
+        .split('\n')
+        .map((line) => line.trim())
+        .where((line) => line.startsWith('package:'))
+        .map((line) => line.substring('package:'.length))
+        .toSet();
+  }
+
+  /// Best-effort lastTimeUsed lookup from `dumpsys usagestats`.
+  Future<Map<String, String>> _queryUsageTimestamps() async {
+    final res = await _provider.runShell(
+      'dumpsys usagestats | grep -E "package=.*lastTimeUsed=" | head -n 400',
+    );
+    if (!res.isSuccess) return const {};
+    final map = <String, String>{};
+    final pkgRe = RegExp(r'package=([^\s]+)');
+    final timeRe = RegExp(r'lastTimeUsed="([^"]+)"');
+    for (final line in res.stdout.split('\n')) {
+      final pkgMatch = pkgRe.firstMatch(line);
+      final timeMatch = timeRe.firstMatch(line);
+      if (pkgMatch == null || timeMatch == null) continue;
+      final pkg = pkgMatch.group(1)!;
+      final time = timeMatch.group(1)!;
+      if (time.startsWith('1970')) continue;
+      map[pkg] = 'Last used: $time';
+    }
+    return map;
+  }
+
+  PackageStatus _resolveStatus(
+    String pkg, {
+    required Set<String> enabledSet,
+    required Set<String> disabledSet,
+    required Set<String> allWithUninstalled,
+  }) {
+    if (enabledSet.contains(pkg)) return PackageStatus.enabled;
+    if (disabledSet.contains(pkg)) return PackageStatus.disabled;
+    if (allWithUninstalled.contains(pkg)) return PackageStatus.uninstalledSystem;
+    return PackageStatus.notInstalled;
+  }
+
+  String _prettyNameFromPackage(String pkg) {
+    final parts = pkg.split('.');
+    final tail = parts.length >= 2 ? parts.last : pkg;
+    if (tail == 'android' || tail == 'app' || tail == 'mobile') {
+      return parts.length >= 2 ? parts[parts.length - 2] : pkg;
+    }
+    return tail[0].toUpperCase() + tail.substring(1);
+  }
+}

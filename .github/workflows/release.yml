@@ -1,0 +1,44 @@
+name: Build Releases
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: android-apk
+          - os: ubuntu-latest
+            target: linux
+          - os: windows-latest
+            target: windows
+          - os: macos-latest
+            target: macos
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - if: matrix.target == 'android-apk'
+        run: flutter build apk --release
+      - if: matrix.target == 'linux'
+        run: flutter build linux --release
+      - if: matrix.target == 'windows'
+        run: flutter build windows --release
+      - if: matrix.target == 'macos'
+        run: flutter build macos --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bloatguard-${{ matrix.target }}
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/linux/x64/release/bundle/**
+            build/windows/x64/runner/Release/**
+            build/macos/Build/Products/Release/**

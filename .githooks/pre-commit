@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Pre-commit: feature and view boundaries hold. Enable once per clone: git config core.hooksPath .githooks
+set -euo pipefail
+git diff --cached --name-only --diff-filter=ACM -- '*.dart' | grep -q . || exit 0
+./scripts/check-imports.sh
