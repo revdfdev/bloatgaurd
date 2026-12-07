@@ -14,7 +14,11 @@ Signing certificate SHA-256, to verify the APK you install:
 
 ## Screenshots
 <p>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1-recover.png" width="240" alt="BloatGuard Recover screen" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1-apps.png" width="180" alt="Apps list" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2-details.png" width="180" alt="Package details and FOSS alternative" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3-recover.png" width="180" alt="Recover disabled apps" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4-settings.png" width="180" alt="Settings" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5-themes.png" width="180" alt="Theme Studio" />
 </p>
 
 ## Changelog

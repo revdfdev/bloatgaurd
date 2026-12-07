@@ -176,16 +176,9 @@ class MainActivity : FlutterActivity() {
                 val process = ShizukuAccess.start(listOf("sh", "-c", command))
                 val stdout = process.inputStream.bufferedReader().use { it.readText() }
                 val stderr = process.errorStream.bufferedReader().use { it.readText() }
-                val finished = process.waitFor(SHELL_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-                if (!finished) {
-                    process.destroy()
-                    runOnUiThread {
-                        result.error("TIMEOUT", "Shizuku command timed out after ${SHELL_TIMEOUT_SECONDS}s.", null)
-                    }
-                    return@execute
-                }
+                val exitCode = process.waitFor()
                 val payload = mapOf(
-                    "exitCode" to process.exitValue(),
+                    "exitCode" to exitCode,
                     "stdout" to stdout,
                     "stderr" to stderr
                 )
