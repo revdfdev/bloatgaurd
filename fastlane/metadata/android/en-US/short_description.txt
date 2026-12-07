@@ -1,1 +1,1 @@
-Debloat Android packages safely with Shizuku, FOSS alternatives, and recovery.
+Strip Google & OEM bloat safely without root, with FOSS alternatives & recovery.

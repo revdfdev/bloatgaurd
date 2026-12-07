@@ -10,7 +10,7 @@ Submit this PR after publishing the `v1.0.0` GitHub release with `bloatguard-1.0
 2. Add this entry under **System / Debloating** (alphabetical order):
 
 ```markdown
-* [BloatGuard](https://github.com/revdfdev/bloatgaurd) - Android debloater with safety flags, FOSS alternatives, package recovery, and custom themes `GPL-3.0-or-later`
+* [BloatGuard](https://github.com/revdfdev/bloatgaurd) - Strip Google & OEM bloat safely via Shizuku with FOSS alternatives, recovery, and custom themes `GPL-3.0-or-later`
 ```
 
 3. Open a pull request against `timschneeb/awesome-shizuku`.
