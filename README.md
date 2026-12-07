@@ -12,6 +12,14 @@ One clean app for **Android (Shizuku)** and **Desktop (Linux, Windows, macOS via
 Signing certificate SHA-256, to verify the APK you install:
 `39:D5:33:D4:93:1A:0E:B4:34:4E:DE:B5:F9:08:82:B4:A0:9E:93:3F:E9:74:A3:60:D4:AC:AC:D8:FB:C5:09:86`
 
+## Screenshots
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1-recover.png" width="240" alt="BloatGuard Recover screen" />
+</p>
+
+## Changelog
+See [CHANGELOG.md](CHANGELOG.md).
+
 ---
 
 ## Why BloatGuard?
