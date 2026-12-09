@@ -13,12 +13,6 @@ jobs:
         include:
           - os: ubuntu-latest
             target: android-apk
-          - os: ubuntu-latest
-            target: linux
-          - os: windows-latest
-            target: windows
-          - os: macos-latest
-            target: macos
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
