@@ -1,14 +1,14 @@
 Categories:
   - System
 License: GPL-3.0-or-later
-SourceCode: https://github.com/revdfdev/bloatgaurd
-IssueTracker: https://github.com/revdfdev/bloatgaurd/issues
-Changelog: https://github.com/revdfdev/bloatgaurd/releases
+SourceCode: https://github.com/revdfdev/bloatguard
+IssueTracker: https://github.com/revdfdev/bloatguard/issues
+Changelog: https://github.com/revdfdev/bloatguard/releases
 
 AutoName: BloatGuard
 
 RepoType: git
-Repo: https://github.com/revdfdev/bloatgaurd.git
+Repo: https://github.com/revdfdev/bloatguard.git
 
 Builds:
   - versionName: 1.0.0

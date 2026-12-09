@@ -5,7 +5,7 @@
 One clean app for **Android (Shizuku)** and **Desktop (Linux, Windows, macOS via ADB)**.
 
 ## Install
-- **[GitHub Releases](https://github.com/revdfdev/bloatgaurd/releases/latest)**: signed Android APK and desktop builds
+- **[GitHub Releases](https://github.com/revdfdev/bloatguard/releases/latest)**: signed Android APK and desktop builds
 - **ShizuStore**: search for BloatGuard
 - **F-Droid / IzzyOnDroid**: metadata included in `release/`
 

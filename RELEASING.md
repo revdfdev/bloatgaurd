@@ -18,7 +18,7 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-Create a GitHub Release on `https://github.com/revdfdev/bloatgaurd/releases` for tag `v1.0.0` and attach `dist/bloatguard-1.0.0-release.apk`.
+Create a GitHub Release on `https://github.com/revdfdev/bloatguard/releases` for tag `v1.0.0` and attach `dist/bloatguard-1.0.0-release.apk`.
 
 ## 3. Submit to ShizuStore
 
